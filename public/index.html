@@ -97,6 +97,14 @@
   }
   .hero p.lead b{color:var(--navy);font-weight:700}
 
+  .date-pill{
+    position:relative;z-index:3;display:inline-flex;align-items:center;gap:6px;margin-top:16px;
+    background:var(--navy);color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;font-size:15px;
+    box-shadow:0 10px 20px -10px rgba(14,42,71,.6)
+  }
+  .date-pill small{font-weight:500;opacity:.75;font-size:12.5px}
+  .credit{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--navy);font-weight:600;font-size:13px}
+  .credit b{font-family:"Alexandria";font-weight:800;background:linear-gradient(135deg,var(--sea),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
   .scene{position:absolute;left:0;right:0;bottom:0;height:300px;pointer-events:none}
   .citadel{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);width:min(1100px,190vw);height:auto}
   .waves{position:absolute;left:0;bottom:0;width:100%;height:150px}
@@ -150,7 +158,7 @@
   .stamp small{display:block;font-size:12px;font-weight:600;margin-top:2px}
 
   .route{
-    display:flex;align-items:center;gap:10px;margin-top:18px;
+    display:flex;align-items:center;gap:10px;margin-top:14px;
     position:relative;z-index:2;
   }
   .route .pin{
@@ -327,6 +335,7 @@
 
   <h1><span>يلا بينا على</span>إسكندرية</h1>
   <p class="lead">رحلة على البحر مع <b>مستر أحمد تامر</b> و<b>مستر ضياء الهاشم</b>. سجّل اسمك وبياناتك تحت عشان مكانك يتحجز.</p>
+  <div class="date-pill">📅 الجمعة الجاية، ١٨ ديسمبر <small>(ميعاد مبدئي)</small></div>
 
   <div class="scene" aria-hidden="true">
     <!-- Qaitbay citadel silhouette -->
@@ -391,6 +400,10 @@
       <div class="route">
         <div class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
         <div class="txt">الوجهة: <b>الإسكندرية</b> · سعر الرحلة <b>٦٠٠ جنيه</b> بتتدفع للمستر في الحصة</div>
+      </div>
+      <div class="route">
+        <div class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+        <div class="txt">الميعاد المبدئي: <b>يوم الجمعة ١٨ ديسمبر</b></div>
       </div>
     </div>
 
@@ -488,7 +501,7 @@
   </div>
 </main>
 
-<footer>رحلة إسكندرية · مستر أحمد تامر & مستر ضياء الهاشم</footer>
+<footer>رحلة إسكندرية · مستر أحمد تامر & مستر ضياء الهاشم<br><span class="credit">تصميم وتطوير <b>المهندس أحمد تامر</b></span></footer>
 <canvas id="confetti"></canvas>
 
 <script>
