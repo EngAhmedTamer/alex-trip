@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة المستر | رحلة إسكندرية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0E2A47;--navy-2:#16406A;--sea:#0F6E9C;--sea-2:#1A9BC4;--aqua:#3CC6D9;
+    --coral:#FF6B4A;--sun:#FFB547;--ink:#13233A;--muted:#66748A;--line:#E6EAF0;
+    --bg:#F3F5F9;--ok:#0FA36B;--ok-bg:#E7F7EF;--err:#D9412B;--card:#fff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html,body{overflow-x:hidden}
+  body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+  h1,h2,h3,.display{font-family:"Alexandria","IBM Plex Sans Arabic",sans-serif}
+  button{font:inherit;cursor:pointer}
+  .hidden{display:none!important}
+
+  /* ---------- LOGIN ---------- */
+  .login{
+    min-height:100vh;display:grid;place-items:center;padding:24px;
+    background:
+      radial-gradient(800px 400px at 85% -10%,rgba(60,198,217,.35),transparent 60%),
+      radial-gradient(600px 400px at -10% 110%,rgba(255,107,74,.25),transparent 60%),
+      linear-gradient(160deg,var(--navy),var(--navy-2) 60%,var(--sea));
+  }
+  .login-card{
+    width:100%;max-width:380px;background:#fff;border-radius:24px;padding:28px 22px 24px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.45);text-align:center
+  }
+  .lock{width:66px;height:66px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--sun),var(--coral));color:#fff;box-shadow:0 12px 24px -10px rgba(255,107,74,.7)}
+  .lock svg{width:30px;height:30px}
+  .login-card h1{margin:0 0 4px;font-size:22px;color:var(--navy)}
+  .login-card p{margin:0 0 20px;color:var(--muted);font-size:14px}
+  .pw{width:100%;height:54px;border:1.6px solid var(--line);border-radius:15px;background:#F8FAFC;padding:0 16px;font:inherit;font-size:17px;text-align:center;outline:none}
+  .pw:focus{border-color:var(--sea-2);background:#fff;box-shadow:0 0 0 4px rgba(26,155,196,.14)}
+  .remember{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 16px;color:var(--muted);font-size:14px}
+  .remember input{width:18px;height:18px;accent-color:var(--sea)}
+  .btn-main{width:100%;height:54px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--sea-2),var(--navy-2));color:#fff;font-family:"Alexandria";font-weight:700;font-size:17px;box-shadow:0 12px 24px -12px rgba(15,110,156,.8)}
+  .btn-main[disabled]{opacity:.7;cursor:wait}
+  .login-err{color:var(--err);font-size:14px;margin-top:12px;min-height:20px;font-weight:500}
+
+  /* ---------- TOP ---------- */
+  .top{
+    background:linear-gradient(140deg,var(--navy),var(--navy-2) 70%,var(--sea));
+    color:#fff;padding:18px 16px 84px;position:relative;overflow:hidden
+  }
+  .top::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:-80px;top:-120px;background:radial-gradient(circle,rgba(60,198,217,.35),transparent 70%)}
+  .top-row{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
+  .top h1{margin:0;font-size:20px;font-weight:800}
+  .top small{display:block;opacity:.75;font-size:12.5px;margin-top:2px}
+  .icon-btn{width:42px;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+  .icon-btn svg{width:20px;height:20px}
+  .icon-btn.spinning svg{animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .top-actions{display:flex;gap:8px}
+
+  .wrap{max-width:860px;margin:-66px auto 0;padding:0 14px 60px;position:relative;z-index:3}
+
+  /* ---------- STATS ---------- */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{background:var(--card);border-radius:18px;padding:14px 14px 12px;box-shadow:0 10px 24px -16px rgba(14,42,71,.35)}
+  .stat .k{font-size:12.5px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}
+  .stat .k i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .stat .v{font-family:"Alexandria";font-weight:800;font-size:28px;line-height:1.2;margin-top:4px;color:var(--navy)}
+  .stat .v small{font-size:13px;font-weight:600;color:var(--muted)}
+  .stat.money{grid-column:1/-1;background:linear-gradient(135deg,#FFF6E6,#FFEDE5);border:1px solid #FFD9C4}
+  .money-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+  .money .v{color:#B4421F}
+  .money .rest{font-size:13.5px;color:#8A5A3A;font-weight:600}
+  .bar{height:10px;border-radius:99px;background:rgba(180,66,31,.12);overflow:hidden;margin-top:10px}
+  .bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--sun),var(--coral));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  @media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.stat.money{grid-column:span 4}}
+
+  /* ---------- PANEL ---------- */
+  .panel{background:var(--card);border-radius:18px;padding:14px;margin-top:12px;box-shadow:0 10px 24px -18px rgba(14,42,71,.35)}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .switch-row b{display:block;font-size:15px}
+  .switch-row small{color:var(--muted);font-size:12.5px}
+  .switch{position:relative;width:54px;height:32px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;border-radius:99px;background:#CBD3DE;transition:.25s}
+  .switch span::before{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;right:3px;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .switch input:checked + span{background:var(--ok)}
+  .switch input:checked + span::before{transform:translateX(-22px)}
+  .links{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .chip-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#F7F9FC;color:var(--navy);font-weight:600;font-size:14px;text-decoration:none}
+  .chip-btn svg{width:17px;height:17px}
+
+  /* ---------- TOOLS ---------- */
+  .tools{position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0 10px;margin-top:4px}
+  .search{position:relative}
+  .search input{width:100%;height:50px;border-radius:15px;border:1.6px solid var(--line);background:#fff;padding:0 44px 0 40px;font:inherit;font-size:16px;outline:none}
+  .search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+  .search input:focus{border-color:var(--sea-2);box-shadow:0 0 0 4px rgba(26,155,196,.12)}
+  .search svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#98A3B3}
+  .search .clear{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:10px;border:0;background:#EEF2F7;color:var(--muted);display:none;place-items:center}
+  .search.has .clear{display:grid}
+  .search .clear svg{position:static;transform:none;width:16px;height:16px}
+  .filters{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .seg{display:flex;background:#E7EBF1;border-radius:13px;padding:4px;gap:2px;flex:1;min-width:0}
+  .seg button{flex:1;border:0;background:none;height:36px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--muted);white-space:nowrap;padding:0 6px}
+  .seg button.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px -2px rgba(14,42,71,.2)}
+  .seg button .n{font-family:"Alexandria";font-size:12px;opacity:.8;margin-inline-start:3px}
+  select.center{height:44px;border-radius:13px;border:1.6px solid var(--line);background:#fff;padding:0 10px;font:inherit;font-size:14px;color:var(--navy);max-width:40%;outline:none}
+
+  .count-line{font-size:13px;color:var(--muted);margin:4px 2px 8px;display:flex;justify-content:space-between;gap:8px}
+  .count-line button{border:0;background:none;color:var(--sea);font-weight:600;font-size:13px;padding:0}
+
+  /* ---------- LIST ---------- */
+  .list{display:grid;gap:10px}
+  @media(min-width:760px){.list{grid-template-columns:1fr 1fr}}
+  .card{background:#fff;border-radius:18px;padding:14px;border:1.5px solid transparent;box-shadow:0 8px 20px -16px rgba(14,42,71,.4);transition:border-color .25s,background .25s;position:relative}
+  .card.paid{border-color:#BFE8D3;background:linear-gradient(180deg,#FBFEFC,#fff)}
+  .c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .c-name{font-weight:700;font-size:16.5px;line-height:1.45}
+  .c-code{flex:none;direction:ltr;unicode-bidi:isolate;font-family:"Alexandria";font-size:12.5px;font-weight:700;color:var(--sea);background:#EAF6FB;border-radius:8px;padding:3px 8px}
+  .c-meta{color:var(--muted);font-size:13.5px;margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 10px}
+  .c-meta span{display:inline-flex;align-items:center;gap:4px}
+  .c-meta svg{width:14px;height:14px}
+  .phones{display:grid;gap:6px;margin-top:10px}
+  .ph{display:flex;align-items:center;gap:8px;background:#F6F8FB;border-radius:12px;padding:6px 6px 6px 10px}
+  .ph .lbl{font-size:12px;color:var(--muted);width:72px;flex:none}
+  .ph .num{direction:ltr;font-weight:600;font-size:14.5px;flex:1;text-align:right;letter-spacing:.3px}
+  .ph a{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;text-decoration:none}
+  .ph a svg{width:17px;height:17px}
+  .ph a.call{background:#E6F1FA;color:var(--sea)}
+  .ph a.wa{background:#E3F7EC;color:#1A9E57}
+  .c-foot{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .pay-btn{flex:1;height:48px;border-radius:14px;border:2px dashed #F2B9A6;background:#FFF5F1;color:#B4421F;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+  .pay-btn svg{width:20px;height:20px}
+  .pay-btn.on{border:2px solid var(--ok);background:var(--ok);color:#fff;box-shadow:0 10px 20px -12px rgba(15,163,107,.9)}
+  .pay-btn[disabled]{opacity:.65;cursor:wait}
+  .del-btn{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;color:#A0AABA;display:grid;place-items:center;flex:none}
+  .del-btn svg{width:19px;height:19px}
+  .c-date{font-size:11.5px;color:#98A3B3;margin-top:8px}
+  .c-date b{color:var(--ok);font-weight:600}
+
+  .empty{text-align:center;color:var(--muted);padding:40px 16px;background:#fff;border-radius:18px}
+  .empty svg{width:52px;height:52px;color:#C3CCD8;margin-bottom:6px}
+  .empty b{display:block;color:var(--navy);font-size:16px;margin-bottom:4px}
+
+  .skeleton{height:150px;border-radius:18px;background:linear-gradient(90deg,#E9EDF3 0,#F5F7FA 40%,#E9EDF3 80%);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+
+  /* ---------- MODAL / TOAST ---------- */
+  .modal{position:fixed;inset:0;z-index:100;background:rgba(10,24,40,.5);display:flex;align-items:flex-end;justify-content:center;padding:16px;animation:fade .2s}
+  @keyframes fade{from{opacity:0}}
+  .sheet{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:22px 18px 16px;text-align:center;animation:up .25s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes up{from{transform:translateY(30px);opacity:0}}
+  @media(min-width:600px){.modal{align-items:center}}
+  .sheet h3{margin:0 0 6px;font-size:18px;color:var(--navy)}
+  .sheet p{margin:0 0 18px;color:var(--muted);font-size:14.5px;line-height:1.7}
+  .sheet .row{display:flex;gap:8px}
+  .sheet button{flex:1;height:48px;border-radius:14px;border:0;font-weight:700;font-size:15px}
+  .sheet .no{background:#EEF2F7;color:var(--navy)}
+  .sheet .yes{background:var(--err);color:#fff}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14.5px;z-index:120;transition:transform .3s cubic-bezier(.2,.9,.3,1.1);box-shadow:0 14px 30px -12px rgba(0,0,0,.5);max-width:calc(100% - 32px);text-align:center}
+  .toast{opacity:0}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.bad{background:var(--err)}
+  .copybox{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section class="login" id="loginView">
+  <form class="login-card" id="loginForm">
+    <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h1>لوحة المستر</h1>
+    <p>رحلة إسكندرية · ادخل الباسورد عشان تشوف التسجيلات</p>
+    <input class="pw" id="pw" type="password" placeholder="الباسورد" autocomplete="current-password">
+    <label class="remember"><input type="checkbox" id="remember" checked> افتكرني على الجهاز ده</label>
+    <button class="btn-main" id="loginBtn" type="submit">دخول</button>
+    <div class="login-err" id="loginErr"></div>
+  </form>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashView" class="hidden">
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <h1>لوحة المستر</h1>
+        <small>رحلة إسكندرية · مستر أحمد تامر & مستر ضياء الهاشم</small>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="refreshBtn" title="تحديث" aria-label="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button>
+        <button class="icon-btn" id="logoutBtn" title="خروج" aria-label="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><div class="k"><i style="background:var(--sea-2)"></i>المسجلين</div><div class="v" id="sTotal">–</div></div>
+      <div class="stat"><div class="k"><i style="background:var(--ok)"></i>دفعوا</div><div class="v" id="sPaid">–</div></div>
+      <div class="stat"><div class="k"><i style="background:var(--coral)"></i>لسه مدفعوش</div><div class="v" id="sUnpaid">–</div></div>
+      <div class="stat"><div class="k"><i style="background:var(--sun)"></i>نسبة الدفع</div><div class="v" id="sPct">–</div></div>
+      <div class="stat money">
+        <div class="money-row">
+          <div><div class="k">الفلوس اللي اتجمعت</div><div class="v" id="sMoney">–</div></div>
+          <div class="rest" id="sRest"></div>
+        </div>
+        <div class="bar"><span id="sBar"></span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="switch-row">
+        <div><b id="openLabel">التسجيل مفتوح</b><small>لو قفلته، الطلبة مش هيقدروا يسجلوا من اللينك</small></div>
+        <label class="switch"><input type="checkbox" id="openToggle"><span></span></label>
+      </div>
+      <div class="links">
+        <button class="chip-btn" id="copyLink" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>انسخ لينك الطلبة</button>
+        <button class="chip-btn" id="exportBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>تحميل الكشف Excel</button>
+      </div>
+    </div>
+
+    <div class="tools">
+      <div class="search" id="searchWrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="دوّر بالاسم أو الرقم أو الكود أو المدرسة" autocomplete="off">
+        <button class="clear" id="clearQ" type="button" aria-label="مسح"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="filters">
+        <div class="seg" id="seg">
+          <button data-f="all" class="on">الكل<span class="n" id="nAll"></span></button>
+          <button data-f="unpaid">لسه<span class="n" id="nUnpaid"></span></button>
+          <button data-f="paid">دفعوا<span class="n" id="nPaid"></span></button>
+        </div>
+        <select class="center" id="centerSel" aria-label="السنتر"><option value="">كل السناتر</option></select>
+      </div>
+    </div>
+
+    <div class="count-line"><span id="countLine"></span><button id="sortBtn" type="button">ترتيب: الأحدث</button></div>
+    <div class="list" id="list"></div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+<textarea class="copybox" id="copybox" readonly></textarea>
+
+<script>
+(function(){
+  function call(fn){
+    var args = Array.prototype.slice.call(arguments,1);
+    if (window.__MOCK) return window.__MOCK(fn,args);
+    var h = {'content-type':'application/json','x-admin-pass':encodeURIComponent(args[0]||'')};
+    var map = {
+      adminLoad:   ['GET','/api/admin/data',null],
+      adminSetPaid:['POST','/api/admin/paid',{code:args[1],paid:args[2]}],
+      adminDelete: ['POST','/api/admin/delete',{code:args[1]}],
+      adminSetOpen:['POST','/api/admin/open',{open:args[1]}]
+    }[fn];
+    return fetch(map[1],{method:map[0],headers:h,cache:'no-store',body:map[2]?JSON.stringify(map[2]):undefined})
+      .then(function(r){ return r.json(); });
+  }
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(n){return String(n).replace(/\d/g,function(d){return AR[d]})}
+  function money(n){return ar(Number(n).toLocaleString('en-US'))}
+  function toLatin(s){return String(s||'').replace(/[٠-٩]/g,function(d){return AR.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)})}
+  function norm(s){return toLatin(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()}
+  function $(id){return document.getElementById(id)}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function svg(html){var t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild}
+  function fmtDate(ms){
+    if(!ms) return '';
+    try{return new Date(ms).toLocaleString('ar-EG',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}
+  }
+
+  var store=(function(){try{var k='__t';localStorage.setItem(k,k);localStorage.removeItem(k);return localStorage}catch(e){return null}})();
+  var PW = null;
+  var S = {rows:[],price:600,open:true,studentUrl:'',sheetUrl:'',filter:'all',center:'',q:'',sort:'new',pending:{}};
+
+  // ---------- toast / modal ----------
+  var tT;
+  function toast(t,bad){var x=$('toast');x.textContent=t;x.classList.toggle('bad',!!bad);x.classList.add('show');clearTimeout(tT);tT=setTimeout(function(){x.classList.remove('show')},2600)}
+  function confirmBox(title,msg,yesText,danger){
+    return new Promise(function(res){
+      var m=el('div','modal'),s=el('div','sheet');
+      s.appendChild(el('h3',null,title));s.appendChild(el('p',null,msg));
+      var row=el('div','row'),no=el('button','no','رجوع'),yes=el('button','yes',yesText);
+      if(!danger){yes.style.background='var(--navy)'}
+      row.appendChild(yes);row.appendChild(no);s.appendChild(row);m.appendChild(s);document.body.appendChild(m);
+      function done(v){m.remove();res(v)}
+      no.onclick=function(){done(false)};yes.onclick=function(){done(true)};
+      m.onclick=function(e){if(e.target===m)done(false)};
+    });
+  }
+
+  // ---------- login ----------
+  function showLogin(msg){
+    $('dashView').classList.add('hidden');$('loginView').classList.remove('hidden');
+    $('loginErr').textContent=msg||'';
+    setTimeout(function(){$('pw').focus()},50);
+  }
+  $('loginForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var p=$('pw').value.trim(); if(!p){$('loginErr').textContent='اكتب الباسورد';return}
+    $('loginBtn').disabled=true;$('loginBtn').textContent='جاري الدخول…';$('loginErr').textContent='';
+    load(p,true).then(function(ok){
+      $('loginBtn').disabled=false;$('loginBtn').textContent='دخول';
+      if(ok && store){ if($('remember').checked) store.setItem('trip_pw',p); else store.removeItem('trip_pw'); }
+    });
+  });
+  $('logoutBtn').onclick=function(){PW=null;if(store)store.removeItem('trip_pw');$('pw').value='';showLogin()};
+
+  // ---------- load ----------
+  var loading=false;
+  function load(p,fromLogin){
+    if(loading) return Promise.resolve(false);
+    loading=true;$('refreshBtn').classList.add('spinning');
+    return call('adminLoad',p).then(function(res){
+      loading=false;$('refreshBtn').classList.remove('spinning');
+      if(!res||!res.ok){
+        if(res&&res.error==='AUTH'){ if(store)store.removeItem('trip_pw'); PW=null; showLogin(fromLogin?'الباسورد غلط':''); }
+        else if(fromLogin){ $('loginErr').textContent='حصلت مشكلة، جرّب تاني'; }
+        else toast('مقدرتش أحدّث البيانات',true);
+        return false;
+      }
+      PW=p;
+      // keep optimistic values for rows with a pending write
+      var pend=S.pending;
+      S.rows=res.rows.map(function(r){ if(pend[r.code]!=null){ r.paid=pend[r.code]; } return r; });
+      S.price=res.price;S.open=res.open;S.studentUrl=res.studentUrl||(location.origin+'/');
+      $('loginView').classList.add('hidden');$('dashView').classList.remove('hidden');
+      render();
+      return true;
+    }).catch(function(){
+      loading=false;$('refreshBtn').classList.remove('spinning');
+      if(fromLogin) $('loginErr').textContent='النت فصل أو حصلت مشكلة، جرّب تاني';
+      else toast('مقدرتش أحدّث البيانات',true);
+      return false;
+    });
+  }
+  $('refreshBtn').onclick=function(){ if(PW) load(PW).then(function(ok){ if(ok) toast('اتحدّثت') }) };
+
+  // ---------- render ----------
+  function render(){
+    var rows=S.rows, paid=rows.filter(function(r){return r.paid}).length, total=rows.length, unpaid=total-paid;
+    $('sTotal').textContent=ar(total);$('sPaid').textContent=ar(paid);$('sUnpaid').textContent=ar(unpaid);
+    $('sPct').textContent=total?ar(Math.round(paid/total*100))+'٪':'–';
+    $('sMoney').innerHTML='';$('sMoney').appendChild(document.createTextNode(money(paid*S.price)+' '));$('sMoney').appendChild(el('small',null,'جنيه'));
+    $('sRest').textContent=unpaid?('لسه '+money(unpaid*S.price)+' جنيه مع '+ar(unpaid)+' طالب'):(total?'كله دفع 🎉':'');
+    $('sBar').style.width=(total?paid/total*100:0)+'%';
+    $('nAll').textContent=ar(total);$('nPaid').textContent=ar(paid);$('nUnpaid').textContent=ar(unpaid);
+
+    $('openToggle').checked=!!S.open;$('openLabel').textContent=S.open?'التسجيل مفتوح':'التسجيل مقفول';
+
+    // centers
+    var sel=$('centerSel'),cur=S.center,seen={},centers=[];
+    rows.forEach(function(r){var k=norm(r.center);if(k&&!seen[k]){seen[k]=1;centers.push(r.center)}});
+    centers.sort(function(a,b){return a.localeCompare(b,'ar')});
+    sel.innerHTML='';sel.appendChild(new Option('كل السناتر',''));
+    centers.forEach(function(c){sel.appendChild(new Option(c,c))});
+    sel.value=centers.indexOf(cur)>=0?cur:'';S.center=sel.value;
+    sel.style.display=centers.length>1?'':'none';
+
+    renderList();
+  }
+
+  function visibleRows(){
+    var q=norm(S.q), qDigits=toLatin(S.q).replace(/\D/g,''), cn=norm(S.center);
+    var out=S.rows.filter(function(r){
+      if(S.filter==='paid'&&!r.paid) return false;
+      if(S.filter==='unpaid'&&r.paid) return false;
+      if(cn&&norm(r.center)!==cn) return false;
+      if(!q) return true;
+      var hay=norm([r.name,r.school,r.center].join(' '));
+      if(hay.indexOf(q)>=0) return true;
+      if(qDigits&&(r.phone.indexOf(qDigits)>=0||r.parentPhone.indexOf(qDigits)>=0||String(r.code)===qDigits.replace(/^0+/,''))) return true;
+      return false;
+    });
+    if(S.sort==='name') out.sort(function(a,b){return a.name.localeCompare(b.name,'ar')});
+    else out.sort(function(a,b){return b.code-a.code});
+    return out;
+  }
+
+  var ICON={
+    school:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/></svg>',
+    center:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 1.7 2.7 3 6 3s6-1.3 6-3V9"/></svg>',
+    call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+    wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
+    trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    empty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+  };
+
+  function phoneRow(label,num){
+    var row=el('div','ph');row.appendChild(el('span','lbl',label));row.appendChild(el('span','num',num));
+    if(/^01\d{9}$/.test(num)){
+      var c=el('a','call');c.href='tel:'+num;c.target='_top';c.setAttribute('aria-label','اتصال');c.appendChild(svg(ICON.call));
+      var w=el('a','wa');w.href='https://wa.me/2'+num;w.target='_blank';w.rel='noopener';w.setAttribute('aria-label','واتساب');w.appendChild(svg(ICON.wa));
+      row.appendChild(c);row.appendChild(w);
+    }
+    return row;
+  }
+
+  function cardFor(r){
+    var c=el('div','card'+(r.paid?' paid':''));c.dataset.code=r.code;
+    var top=el('div','c-top');top.appendChild(el('div','c-name',r.name));top.appendChild(el('span','c-code','#'+ar(String(r.code).padStart(3,'0'))));c.appendChild(top);
+    var meta=el('div','c-meta');
+    var s1=el('span');s1.appendChild(svg(ICON.school));s1.appendChild(document.createTextNode(r.school));
+    var s2=el('span');s2.appendChild(svg(ICON.center));s2.appendChild(document.createTextNode(r.center));
+    meta.appendChild(s1);meta.appendChild(s2);c.appendChild(meta);
+    var ph=el('div','phones');ph.appendChild(phoneRow('الطالب',r.phone));ph.appendChild(phoneRow('ولي الأمر',r.parentPhone));c.appendChild(ph);
+    var foot=el('div','c-foot');
+    var pb=el('button','pay-btn'+(r.paid?' on':''));pb.type='button';
+    pb.appendChild(svg(r.paid?ICON.check:ICON.cash));
+    pb.appendChild(document.createTextNode(r.paid?'دفع ٦٠٠ جنيه':'علّم إنه دفع'));
+    if(S.pending[r.code]!=null) pb.disabled=true;
+    pb.onclick=function(){togglePaid(r)};
+    var db=el('button','del-btn');db.type='button';db.setAttribute('aria-label','حذف');db.appendChild(svg(ICON.trash));db.onclick=function(){removeRow(r)};
+    foot.appendChild(pb);foot.appendChild(db);c.appendChild(foot);
+    var d=el('div','c-date');d.appendChild(document.createTextNode('سجّل '+fmtDate(r.createdAt)));
+    if(r.paid&&r.paidAt){d.appendChild(document.createTextNode(' · '));d.appendChild(el('b',null,'دفع '+fmtDate(r.paidAt)))}
+    c.appendChild(d);
+    return c;
+  }
+
+  function renderList(){
+    var list=$('list'),rows=visibleRows();
+    list.innerHTML='';
+    $('countLine').textContent=rows.length===S.rows.length?('كل الطلبة: '+ar(rows.length)):('ظاهر '+ar(rows.length)+' من '+ar(S.rows.length));
+    if(!rows.length){
+      var e=el('div','empty');e.appendChild(svg(ICON.empty));
+      e.appendChild(el('b',null,S.rows.length?'مفيش نتايج':'لسه محدش سجّل'));
+      e.appendChild(document.createTextNode(S.rows.length?'جرّب تدوّر بكلمة تانية أو غيّر الفلتر':'ابعت لينك الطلبة في الجروب والتسجيلات هتظهر هنا'));
+      list.appendChild(e);return;
+    }
+    var frag=document.createDocumentFragment();rows.forEach(function(r){frag.appendChild(cardFor(r))});list.appendChild(frag);
+  }
+
+  function replaceCard(r){
+    var old=document.querySelector('.card[data-code="'+r.code+'"]');
+    if(!old) return;
+    var stillVisible=visibleRows().some(function(x){return x.code===r.code});
+    if(stillVisible) old.replaceWith(cardFor(r)); else renderList();
+  }
+
+  // ---------- actions ----------
+  function togglePaid(r){
+    var to=!r.paid;
+    var go=to?Promise.resolve(true):confirmBox('إلغاء الدفع؟','هتشيل علامة الدفع من '+r.name+'. متأكد؟','أيوه، شيلها',true);
+    go.then(function(ok){
+      if(!ok) return;
+      var prev={paid:r.paid,paidAt:r.paidAt};
+      r.paid=to;r.paidAt=to?Date.now():null;S.pending[r.code]=to;
+      render();
+      call('adminSetPaid',PW,r.code,to).then(function(res){
+        delete S.pending[r.code];
+        if(res&&res.ok){ r.paidAt=res.paidAt||r.paidAt; render(); toast(to?('تمام، '+r.name.split(' ')[0]+' دفع ✓'):'اتشالت علامة الدفع'); }
+        else { r.paid=prev.paid;r.paidAt=prev.paidAt;render(); if(res&&res.error==='AUTH'){showLogin('ادخل الباسورد تاني')} else if(res&&res.error==='NOTFOUND'){toast('الطالب ده اتمسح من الشيت',true);load(PW)} else toast('محصلش حفظ، جرّب تاني',true); }
+      }).catch(function(){ delete S.pending[r.code]; r.paid=prev.paid;r.paidAt=prev.paidAt;render(); toast('النت فصل، محصلش حفظ',true); });
+    });
+  }
+
+  function removeRow(r){
+    confirmBox('حذف التسجيل؟','هيتمسح تسجيل '+r.name+' نهائي من الشيت.','احذف',true).then(function(ok){
+      if(!ok) return;
+      call('adminDelete',PW,r.code).then(function(res){
+        if(res&&res.ok){ S.rows=S.rows.filter(function(x){return x.code!==r.code}); render(); toast('اتمسح'); }
+        else if(res&&res.error==='AUTH') showLogin('ادخل الباسورد تاني');
+        else toast('محصلش حذف، جرّب تاني',true);
+      }).catch(function(){toast('النت فصل، محصلش حذف',true)});
+    });
+  }
+
+  $('openToggle').addEventListener('change',function(){
+    var to=this.checked, box=this;
+    call('adminSetOpen',PW,to).then(function(res){
+      if(res&&res.ok){S.open=to;render();toast(to?'التسجيل اتفتح':'التسجيل اتقفل')}
+      else {box.checked=!to;toast('محصلش حفظ',true)}
+    }).catch(function(){box.checked=!to;toast('النت فصل، محصلش حفظ',true)});
+  });
+
+  $('copyLink').onclick=function(){
+    var url=S.studentUrl; if(!url){toast('اللينك مش متاح',true);return}
+    function fallback(){var t=$('copybox');t.value=url;t.select();try{document.execCommand('copy');toast('اتنسخ لينك الطلبة ✓')}catch(e){prompt('انسخ اللينك ده:',url)}}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast('اتنسخ لينك الطلبة ✓')},fallback)}else fallback();
+  };
+
+
+  $('exportBtn').onclick=function(){
+    if(!S.rows.length){toast('لسه مفيش تسجيلات',true);return}
+    var head=['الكود','الاسم','موبايل الطالب','موبايل ولي الأمر','المدرسة','السنتر','دفع؟','تاريخ التسجيل','تاريخ الدفع'];
+    function d(ms){if(!ms)return '';var x=new Date(ms);function p(n){return String(n).padStart(2,'0')}return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate())+' '+p(x.getHours())+':'+p(x.getMinutes())}
+    function q(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+    var rows=S.rows.slice().sort(function(a,b){return a.code-b.code});
+    var lines=[head.map(q).join(',')].concat(rows.map(function(r){return [r.code,r.name,'\u200E'+r.phone,'\u200E'+r.parentPhone,r.school,r.center,r.paid?'دفع':'لسه',d(r.createdAt),d(r.paidAt)].map(q).join(',')}));
+    var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='رحلة-إسكندرية-الطلبة.csv';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+    toast('اتحمّل الكشف ✓');
+  };
+
+  // ---------- filters ----------
+  $('q').addEventListener('input',function(){S.q=this.value;$('searchWrap').classList.toggle('has',!!this.value);renderList()});
+  $('clearQ').onclick=function(){$('q').value='';S.q='';$('searchWrap').classList.remove('has');renderList();$('q').focus()};
+  $('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.filter=b.dataset.f;Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});renderList()});
+  $('centerSel').addEventListener('change',function(){S.center=this.value;renderList()});
+  $('sortBtn').onclick=function(){S.sort=S.sort==='new'?'name':'new';this.textContent='ترتيب: '+(S.sort==='new'?'الأحدث':'الاسم');renderList()};
+
+  // auto refresh
+  setInterval(function(){ if(PW&&!document.hidden&&!Object.keys(S.pending).length&&!document.querySelector('.modal')) load(PW) },45000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&PW) load(PW) });
+
+  // start
+  var saved=store&&store.getItem('trip_pw');
+  if(saved){
+    $('loginView').classList.add('hidden');$('dashView').classList.remove('hidden');
+    $('list').innerHTML='<div class="skeleton"></div><div class="skeleton"></div>';
+    load(saved).then(function(ok){ if(!ok && !PW) showLogin() });
+  } else showLogin();
+})();
+</script>
+</body>
+</html>
