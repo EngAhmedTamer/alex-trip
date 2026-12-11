@@ -2,6 +2,7 @@
 // Cloudflare Worker: API للتسجيل + لوحة المستر. الصفحات نفسها في فولدر public.
 
 const TRIP_PRICE = 600;
+const TEACHERS = ["ahmed", "diaa"];
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -65,6 +66,7 @@ const rowOut = (r) => ({
   parentPhone: r.parent_phone,
   school: r.school,
   center: r.center,
+  teacher: r.teacher || "",
   paid: !!r.paid,
   paidAt: r.paid_at || null,
 });
@@ -89,11 +91,13 @@ async function handleApi(request, env, url) {
     if (!validPhone(phone)) return json({ ok: false, error: "INVALID", message: "رقم موبايل الطالب مش مظبوط." });
     if (!validPhone(parentPhone)) return json({ ok: false, error: "INVALID", message: "رقم موبايل ولي الأمر مش مظبوط." });
     if (school.length < 2 || center.length < 2) return json({ ok: false, error: "INVALID", message: "اكتب المدرسة والسنتر." });
+    const teacher = String(d.teacher || "");
+    if (!TEACHERS.includes(teacher)) return json({ ok: false, error: "INVALID", message: "اختار إنت تبع مستر أحمد ولا مستر ضياء." });
 
     try {
       const res = await env.DB.prepare(
-        "INSERT INTO registrations (created_at, name, phone, parent_phone, school, center) VALUES (?, ?, ?, ?, ?, ?) RETURNING code"
-      ).bind(Date.now(), name, phone, parentPhone, school, center).first();
+        "INSERT INTO registrations (created_at, name, phone, parent_phone, school, center, teacher) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING code"
+      ).bind(Date.now(), name, phone, parentPhone, school, center, teacher).first();
       return json({ ok: true, code: res.code });
     } catch (e) {
       if (String(e && e.message).includes("UNIQUE")) return json({ ok: false, error: "DUP" });

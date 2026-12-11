@@ -228,6 +228,17 @@
   .field.bad .msg{display:block}
   .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
 
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt-card{position:relative;cursor:pointer;display:block}
+  .opt-card input{position:absolute;opacity:0;pointer-events:none}
+  .oc{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:2px solid #E3E7EE;background:#F8FAFC;transition:.2s;min-height:64px}
+  .oc small{display:block;color:var(--muted);font-size:11.5px}
+  .oc b{display:block;font-size:14.5px;line-height:1.35}
+  .oc .tick{margin-inline-start:auto;width:22px;height:22px;border-radius:50%;border:2px solid #CBD3DE;flex:none;transition:.2s}
+  .opt-card input:checked + .oc{border-color:var(--sea-2);background:#EEF8FC;box-shadow:0 0 0 4px rgba(26,155,196,.12)}
+  .opt-card input:checked + .oc .tick{border-color:var(--sea-2);background:var(--sea-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat}
+  .opt-card input:focus-visible + .oc{outline:3px solid rgba(26,155,196,.4)}
+  .field.bad .oc{border-color:var(--err)}
   .hp{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 
   .btn{
@@ -419,6 +430,15 @@
       <div class="sec-title">بيانات الطالب</div>
       <div class="alert" id="formAlert" role="alert"></div>
 
+      <div class="field" data-f="teacher">
+        <label>إنت تبع مين؟</label>
+        <div class="pick" role="radiogroup">
+          <label class="opt-card"><input type="radio" name="teacher" value="ahmed"><span class="oc"><span class="avatar a1">أ</span><span><small>مستر</small><b>أحمد تامر</b></span><span class="tick"></span></span></label>
+          <label class="opt-card"><input type="radio" name="teacher" value="diaa"><span class="oc"><span class="avatar a2">ض</span><span><small>مستر</small><b>ضياء الهاشم</b></span><span class="tick"></span></span></label>
+        </div>
+        <div class="msg">اختار إنت تبع مستر أحمد ولا مستر ضياء</div>
+      </div>
+
       <div class="field" data-f="name">
         <label for="name">اسم الطالب بالكامل</label>
         <div class="control">
@@ -543,7 +563,7 @@
     if (msg) f.querySelector('.msg').textContent = msg;
   }
   form.querySelectorAll('input').forEach(function(inp){
-    inp.addEventListener('input',function(){
+    inp.addEventListener(inp.type==='radio'?'change':'input',function(){
       var f = inp.closest('.field'); if (f) f.classList.remove('bad');
       alertBox.classList.remove('show');
     });
@@ -558,17 +578,19 @@
       parentPhone: normPhone(form.elements["parentPhone"].value),
       school: clean(form.elements["school"].value),
       center: clean(form.elements["center"].value),
+      teacher: (form.querySelector('input[name="teacher"]:checked')||{}).value||"",
       website: form.elements["website"].value
     };
     var ok = true, first = null;
     function mark(n,bad,msg){ setBad(n,bad,msg); if(bad){ ok=false; if(!first) first=n; } }
+    mark('teacher', !v.teacher, 'اختار إنت تبع مستر أحمد ولا مستر ضياء');
     mark('name', v.name.split(' ').filter(Boolean).length < 2 || v.name.length < 5, 'اكتب اسمك ثلاثي من فضلك');
     mark('phone', !validPhone(v.phone), 'الرقم لازم يكون ١١ رقم ويبدأ بـ 01');
     if (!validPhone(v.parentPhone)) mark('parentPhone', true, 'رقم ولي الأمر لازم يكون ١١ رقم ويبدأ بـ 01');
     else mark('parentPhone', false);
     mark('school', v.school.length < 2, 'اكتب اسم المدرسة');
     mark('center', v.center.length < 2, 'اكتب اسم السنتر');
-    if (!ok){ var el = document.getElementById(first); el.focus({preventScroll:true}); el.scrollIntoView({behavior:'smooth',block:'center'}); }
+    if (!ok){ var el = document.getElementById(first) || form.querySelector('[data-f="'+first+'"] input'); el.focus({preventScroll:true}); el.scrollIntoView({behavior:'smooth',block:'center'}); }
     return ok ? v : null;
   }
 

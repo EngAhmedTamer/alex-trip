@@ -110,6 +110,13 @@
   .seg button .n{font-family:"Alexandria";font-size:12px;opacity:.8;margin-inline-start:3px}
   select.center{height:44px;border-radius:13px;border:1.6px solid var(--line);background:#fff;padding:0 10px;font:inherit;font-size:14px;color:var(--navy);max-width:40%;outline:none}
 
+  .tseg{display:flex;gap:8px;margin-top:8px}
+  .tseg button{flex:1;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font-weight:600;font-size:13.5px}
+  .tseg button .n{font-family:"Alexandria";font-size:12px;margin-inline-start:4px;opacity:.8}
+  .tseg button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+  .t-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;margin-top:6px}
+  .t-chip.ahmed{background:#E6F3FA;color:var(--navy-2)}
+  .t-chip.diaa{background:#FFF0E6;color:#B4421F}
   .count-line{font-size:13px;color:var(--muted);margin:4px 2px 8px;display:flex;justify-content:space-between;gap:8px}
   .count-line button{border:0;background:none;color:var(--sea);font-weight:600;font-size:13px;padding:0}
 
@@ -240,6 +247,11 @@
         </div>
         <select class="center" id="centerSel" aria-label="السنتر"><option value="">كل السناتر</option></select>
       </div>
+      <div class="tseg" id="tseg">
+        <button data-t="" class="on">كل الطلبة</button>
+        <button data-t="ahmed">مستر أحمد<span class="n" id="nAhmed"></span></button>
+        <button data-t="diaa">مستر ضياء<span class="n" id="nDiaa"></span></button>
+      </div>
     </div>
 
     <div class="count-line"><span id="countLine"></span><button id="sortBtn" type="button">ترتيب: الأحدث</button></div>
@@ -281,7 +293,7 @@
 
   var store=(function(){try{var k='__t';localStorage.setItem(k,k);localStorage.removeItem(k);return localStorage}catch(e){return null}})();
   var PW = null;
-  var S = {rows:[],price:600,open:true,studentUrl:'',sheetUrl:'',filter:'all',center:'',q:'',sort:'new',pending:{}};
+  var S = {rows:[],price:600,open:true,studentUrl:'',sheetUrl:'',filter:'all',center:'',teacher:'',q:'',sort:'new',pending:{}};
 
   // ---------- toast / modal ----------
   var tT;
@@ -354,6 +366,7 @@
     $('sMoney').innerHTML='';$('sMoney').appendChild(document.createTextNode(money(paid*S.price)+' '));$('sMoney').appendChild(el('small',null,'جنيه'));
     $('sRest').textContent=unpaid?('لسه '+money(unpaid*S.price)+' جنيه مع '+ar(unpaid)+' طالب'):(total?'كله دفع 🎉':'');
     $('sBar').style.width=(total?paid/total*100:0)+'%';
+    $('nAhmed').textContent=ar(rows.filter(function(r){return r.teacher==='ahmed'}).length);$('nDiaa').textContent=ar(rows.filter(function(r){return r.teacher==='diaa'}).length);
     $('nAll').textContent=ar(total);$('nPaid').textContent=ar(paid);$('nUnpaid').textContent=ar(unpaid);
 
     $('openToggle').checked=!!S.open;$('openLabel').textContent=S.open?'التسجيل مفتوح':'التسجيل مقفول';
@@ -376,6 +389,7 @@
       if(S.filter==='paid'&&!r.paid) return false;
       if(S.filter==='unpaid'&&r.paid) return false;
       if(cn&&norm(r.center)!==cn) return false;
+      if(S.teacher&&r.teacher!==S.teacher) return false;
       if(!q) return true;
       var hay=norm([r.name,r.school,r.center].join(' '));
       if(hay.indexOf(q)>=0) return true;
@@ -415,6 +429,7 @@
     var s1=el('span');s1.appendChild(svg(ICON.school));s1.appendChild(document.createTextNode(r.school));
     var s2=el('span');s2.appendChild(svg(ICON.center));s2.appendChild(document.createTextNode(r.center));
     meta.appendChild(s1);meta.appendChild(s2);c.appendChild(meta);
+    if(r.teacher){c.appendChild(el('span','t-chip '+r.teacher,'تبع مستر '+(r.teacher==='ahmed'?'أحمد تامر':'ضياء الهاشم')))}
     var ph=el('div','phones');ph.appendChild(phoneRow('الطالب',r.phone));ph.appendChild(phoneRow('ولي الأمر',r.parentPhone));c.appendChild(ph);
     var foot=el('div','c-foot');
     var pb=el('button','pay-btn'+(r.paid?' on':''));pb.type='button';
@@ -495,11 +510,11 @@
 
   $('exportBtn').onclick=function(){
     if(!S.rows.length){toast('لسه مفيش تسجيلات',true);return}
-    var head=['الكود','الاسم','موبايل الطالب','موبايل ولي الأمر','المدرسة','السنتر','دفع؟','تاريخ التسجيل','تاريخ الدفع'];
+    var head=['الكود','الاسم','تبع مستر','موبايل الطالب','موبايل ولي الأمر','المدرسة','السنتر','دفع؟','تاريخ التسجيل','تاريخ الدفع'];
     function d(ms){if(!ms)return '';var x=new Date(ms);function p(n){return String(n).padStart(2,'0')}return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate())+' '+p(x.getHours())+':'+p(x.getMinutes())}
     function q(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
     var rows=S.rows.slice().sort(function(a,b){return a.code-b.code});
-    var lines=[head.map(q).join(',')].concat(rows.map(function(r){return [r.code,r.name,'\u200E'+r.phone,'\u200E'+r.parentPhone,r.school,r.center,r.paid?'دفع':'لسه',d(r.createdAt),d(r.paidAt)].map(q).join(',')}));
+    var lines=[head.map(q).join(',')].concat(rows.map(function(r){return [r.code,r.name,r.teacher==='ahmed'?'أحمد تامر':(r.teacher==='diaa'?'ضياء الهاشم':''),'\u200E'+r.phone,'\u200E'+r.parentPhone,r.school,r.center,r.paid?'دفع':'لسه',d(r.createdAt),d(r.paidAt)].map(q).join(',')}));
     var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='رحلة-إسكندرية-الطلبة.csv';document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
@@ -510,6 +525,7 @@
   $('q').addEventListener('input',function(){S.q=this.value;$('searchWrap').classList.toggle('has',!!this.value);renderList()});
   $('clearQ').onclick=function(){$('q').value='';S.q='';$('searchWrap').classList.remove('has');renderList();$('q').focus()};
   $('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.filter=b.dataset.f;Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});renderList()});
+  $('tseg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.teacher=b.dataset.t;Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});renderList()});
   $('centerSel').addEventListener('change',function(){S.center=this.value;renderList()});
   $('sortBtn').onclick=function(){S.sort=S.sort==='new'?'name':'new';this.textContent='ترتيب: '+(S.sort==='new'?'الأحدث':'الاسم');renderList()};
 

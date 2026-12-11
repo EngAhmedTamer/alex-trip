@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS registrations (
   parent_phone TEXT NOT NULL,
   school TEXT NOT NULL,
   center TEXT NOT NULL,
+  teacher TEXT NOT NULL DEFAULT '',
   paid INTEGER NOT NULL DEFAULT 0,
   paid_at INTEGER
 );
